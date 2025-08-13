@@ -1,0 +1,28 @@
+{
+  "name": "ilearn-planning-suite",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "validate:schemas": "node tools/validate_schemas.js --schemas schemas",
+    "validate:openapi": "node tools/validate_schemas.js --openapi openapi/openapi.yaml",
+    "validate": "npm run validate:schemas && npm run validate:openapi",
+    "lint": "node tools/lint_popups.js",
+    "validate:reports": "node tools/validate_reports.js",
+    "validate:sizes": "node tools/validate_sizes.js",
+    "validate:consent": "node tools/validate_consent_exports.js",
+    "validate:token": "node tools/validate_token_introspection.js",
+    "docs:build": "redocly build-docs openapi/openapi.yaml -o docs/index.html"
+  },
+  "dependencies": {
+    "@apidevtools/swagger-parser": "^10.0.3",
+    "ajv": "^8.12.0",
+    "ajv-formats": "^2.1.1",
+    "glob": "^10.3.10",
+    "yaml": "^2.4.2"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^1.15.0"
+  }
+}

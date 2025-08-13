@@ -1,0 +1,5 @@
+Golden snapshot: manifest basic fields and 5 slides present
+module_id: 2025-02-28
+age_band: 8-12
+tone: fun
+slides: 5

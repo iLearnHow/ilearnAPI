@@ -1,0 +1,60 @@
+name: Validate and Lint
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 5 * * *'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install deps
+        run: npm ci || npm install
+      - name: Validate Schemas and OpenAPI
+        run: npm run validate
+      - name: Lint popups and taxonomy
+        run: npm run lint
+      - name: Validate reports examples
+        run: npm run validate:reports
+      - name: Validate consent export examples
+        run: npm run validate:consent
+      - name: Validate token introspection example
+        run: npm run validate:token
+      - name: Validate manifest size budgets (sample)
+        run: npm run validate:sizes
+  nightly:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install deps
+        run: npm ci || npm install
+      - name: Full validate
+        run: npm run validate && npm run validate:reports && npm run validate:consent
+      - name: Validate manifest size budgets with network HEAD
+        run: USE_NETWORK=1 REPORT_PATH=artifacts/size_report.json npm run validate:sizes
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-size-report
+          path: artifacts/size_report.json
+      - name: Build API docs
+        run: npm run docs:build
+      - name: Upload docs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-docs
+          path: docs/index.html
